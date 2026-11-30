@@ -1,0 +1,31 @@
+# Write a trained U-Net segmenter as a model package WITH its stages:
+#
+#   recordstream run examples/package_unet.yaml --checkpoint runs/<experiment>/<run>/checkpoints/best.ckpt
+#
+# Run it from the deltaid folder: `graph` is a path, read from where the run starts. The graph is written for the
+# training example's model (a U-Net on resnet34, 3 classes); for another, set them in the graph.
+#
+# The package runs anywhere as one step (matrainer.model_package.ModelPackage), and an analysis reads it at a
+# named point (matrainer.model_stages.ModelStage):
+#
+#   - !class:matrainer.model_stages.ModelStage {path: runs/package/unet, to: feature_map}
+#
+# gives every record the encoder's deepest feature map (512 x 7 x 7 for a 224x224 picture). `model_output` is the
+# logits, one plane per class, each pixel's score differentiable with respect to `model_input`
+# (matrainer.model_stages.AnalysisModel.forward).
+checkpoint: ""
+
+runnable: !class:matrainer.model_package.PackageModel
+  graph: deltaid/graphs/unet_segmenter.model.yaml
+  weights:
+    flow.segment.op.model.checkpoint_path: !ref:checkpoint
+  output_dir: ./runs/package/unet
+  description: A U-Net segmenter with the stages an analysis reads.
+  # The graph's predict step (`segment`) says where model_input, model_output and output are, and that a segmenter
+  # gives one mask per record. Written here is what the graph cannot say: what each stage is, the grid it is on
+  # (the network's, `model`), and the feature map inside the network.
+  stages:
+    model_input:  {type: Image, frame: model}
+    feature_map:  {step: segment, entry: feature_map, type: FeatureMap, frame: model, stride: 32}
+    model_output: {type: Logits, frame: model}
+    output:       {frame: model}

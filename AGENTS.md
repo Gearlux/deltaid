@@ -140,6 +140,11 @@ reader, remap knob on `ConvertToMask`, or CLI helper here. §3.
 
 ## Models
 
+- `deltaid/graphs/*.model.yaml` are the flow graphs a model package is written from (shipped as package data); the
+  stages are declared by the config that writes the package (`examples/package_unet.yaml`), never in the graph. The
+  graph prepares `image` with the training example's own steps (albumentations reads the record's `image`), keeps
+  the stored picture aside and puts it back, and must hand the network the same pixels as the training example's
+  `preprocess` (`tests/test_staged_package.py::test_the_picture_is_prepared_by_the_training_examples_own_steps`).
 - `SegmentationModelPytorch` (`tests/test_smp_model.py`) §1, §2:
   - Its `arch` Literal equals smp's set in both directions; the runtime tuple is `get_args()`.
   - `solidify()` keeps its own `arch` guard.

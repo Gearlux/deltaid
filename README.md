@@ -352,6 +352,28 @@ What an engine hands its OWN callbacks is untouched either way — `EarlyStoppin
 still finds Keras' name, and the Keras `History` object keeps Keras' columns. The vocabularies live
 in `matrainer.metric_names`.
 
+## A trained segmenter as a model package
+
+`examples/package_unet.yaml` writes a trained `SegmentationModelPytorch` as a model package (matrainer's
+`PackageModel`) from the graph deltaid ships, `deltaid/graphs/unet_segmenter.model.yaml`:
+
+```bash
+recordstream run examples/package_unet.yaml --checkpoint runs/<experiment>/<run>/checkpoints/best.ckpt
+```
+
+The package prepares a picture with the training example's own steps and declares the points an analysis may read:
+
+| stage | entry | what it is |
+|-------|-------|------------|
+| `model_input` | `model_input` | the 224x224 normalized picture the network is handed |
+| `feature_map` | `feature_map` | the encoder's deepest block: 512 x 7 x 7, stride 32 |
+| `model_output` | `logits` | the logits, one plane per class |
+| `output` | `predictions_mask` | the mask, a class per pixel |
+
+All four are on the network's 224x224 grid. albumentations' resize writes no mapping into the record's frames, so
+nothing maps them back to the stored picture yet. The graph is written for the training example's model (a U-Net on
+resnet34, 3 classes); for another, set `arch`, `encoder_name` and `num_classes` in the graph.
+
 ## Predictions
 
 `predict` streams a `recordstream.SegmentationOutput` per record — `logits`, `probs`, and the

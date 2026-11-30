@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **A U-Net segmenter as a model package with stages** — `deltaid/graphs/unet_segmenter.model.yaml` runs the
+  segmenter on one record: the picture prepared by the training example's own steps (the same pixels), the
+  segmenter, and its mask; beside them the logits and the encoder's deepest feature map. The record keeps the
+  picture as stored. `examples/package_unet.yaml` writes it as a package declaring `model_input`, `feature_map`,
+  `model_output` and `output`, all on the network's 224x224 grid: albumentations' resize writes no mapping back to
+  the stored picture.
+
 ## [0.1.0a2] — 2026-11-26
 
 ### Changed

@@ -1,0 +1,41 @@
+# A U-Net segmenter on ONE record: `image` (a picture as stored) in, `predictions_mask` (a class per pixel) out.
+# Written as a model package by examples/package_unet.yaml, which also names its stages.
+#
+# The picture is prepared by the training example's own steps (examples/train_unet_oxford_pets.yaml:
+# albumentations' Resize to 224x224 and Normalize with the ImageNet mean and std, then ToTensor), so the network is
+# handed the pixels it was trained on. albumentations works on the record's `image`, so the stored picture is kept
+# aside first (`keep`) and put back after the tensor is made (`stored`); the tensor is `model_input`.
+#
+# albumentations' Resize writes no mapping into the record's frames, so `model_input`, the logits, the feature
+# map and the mask are on the network's 224x224 grid with no mapping back to the stored picture.
+#
+# `raw` writes the segmenter's logits (the `model_output` stage), and `taps` the encoder's deepest block (the
+# `feature_map` stage, stride 32). Set `flow.segment.op.model`'s arch, encoder_name and num_classes to the trained
+# model's.
+flow:
+  keep:                                      # the picture as stored, kept aside
+    op: !class:recordstream.ops.structure.CopyField {src: image, dst: stored_image}
+  resize:
+    op: !class:albumentations.Resize {height: 224, width: 224}
+  normalize:
+    op: !class:albumentations.Normalize
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+  tensor:                                    # HWC -> CHW: what the segmenter is handed
+    op: !class:recordstream.ops.torch.ToTensor {field: image, output: model_input}
+  stored:                                    # `image` is the picture as stored again
+    op: !class:recordstream.ops.structure.RenameField {src: stored_image, dst: image}
+  segment:
+    op: !class:recordstream.ops.predict.ModelPredict
+      model: !class:deltaid.smp_model.SegmentationModelPytorch
+        arch: unet
+        encoder_name: resnet34
+        encoder_weights: null                # the package's weights are loaded into it
+        num_classes: 3
+        checkpoint_path: ""                  # the package fills this slot with its weights file
+      kind: segmentation
+      key: model_input
+      output: predictions                    # the mask is written under predictions_mask
+      raw: logits
+      taps: {feature_map: segmenter.encoder.layer4}     # stride 32
+outputs: segment

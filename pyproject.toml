@@ -234,6 +234,8 @@ include = ["deltaid*"]
 
 [tool.setuptools.package-data]
 deltaid = ["py.typed"]
+# The flow graphs a model package is written from (deltaid/graphs/).
+"deltaid.graphs" = ["*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
