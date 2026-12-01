@@ -145,6 +145,9 @@ reader, remap knob on `ConvertToMask`, or CLI helper here. §3.
   graph prepares `image` with the training example's own steps (albumentations reads the record's `image`), keeps
   the stored picture aside and puts it back, and must hand the network the same pixels as the training example's
   `preprocess` (`tests/test_staged_package.py::test_the_picture_is_prepared_by_the_training_examples_own_steps`).
+  Its stages stay on the network's 224x224 grid with NO mapping back to the stored picture (user choice 2026-12-01,
+  §19): albumentations' `Resize` writes none, and none is guessed from two sizes. A frame-writing resize in training
+  and the package, or a model that resizes inside itself, is a user decision.
 - `SegmentationModelPytorch` (`tests/test_smp_model.py`) §1, §2:
   - Its `arch` Literal equals smp's set in both directions; the runtime tuple is `get_args()`.
   - `solidify()` keeps its own `arch` guard.

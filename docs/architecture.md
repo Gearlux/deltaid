@@ -1032,3 +1032,34 @@ build time (§16) and the forward scriptable. Pins:
 - `tests/test_fno_model.py::TestTheOutput::test_the_answer_follows_the_picture_when_it_is_resampled`
 - `tests/test_fno_model.py::TestDeployment`
 - `tests/test_fno_model.py::TestDiscoveryAndTraining::test_a_torch_segmenter_trains_it`
+
+## 19. A packaged segmenter's stages stay on the network's grid (2026-12-01)
+
+**Context.** `deltaid/graphs/unet_segmenter.model.yaml` prepares the picture with the training example's own steps,
+so the network gets the pixels it was trained on. One of them is albumentations' `Resize` to 224x224, a library
+transform run as it is, which writes no mapping into the record's frames. Every stage the package declares —
+`model_input`, `feature_map`, `model_output`, `output` — is therefore on the 224x224 grid with nothing that says
+where it lies on the picture as stored, and recordstream never guesses a mapping from two sizes.
+
+What that leaves, read from the code:
+- The predicted mask is drawn on the stored picture by recordstream's placement rule: a mask whose size matches no
+  picture is stretched over it, which is exact for a plain resize.
+- matrainer's `PoolBoxes` refuses boxes stated on a stored picture of another size, in words, rather than pool the
+  wrong cells of the 7x7 map.
+- A predicted mask cannot be scored against an annotated mask at the stored size: the two differ in size. In
+  training both are resized together, so training's own metrics are unaffected.
+
+**Decision.** The user chose to leave it (2026-12-01): neither gap blocks current work, and the box case is refused,
+never answered wrongly.
+
+Rejected for now: a resize step that writes its frame, used in training and in the package (recordstream's
+`ResizeDetection` resizes the picture and boxes, not masks, and with PIL where albumentations uses OpenCV: the pixels
+would change, so the U-Net would be trained again once, or the step would resize as OpenCV does, with OpenCV as a
+recordstream extra); and a model that resizes inside itself and reports where (`ModelPredict(model_frame=)`), which
+raises the same training-pixel question and changes `SegmentationModelPytorch`.
+
+**Consequences.** Analyses read the package on the network's grid. Box-level vectors and per-record mask scores at
+the stored size wait for the resize step above.
+
+**What you may change.** Not without a user decision: a mapping for these stages, or a resize of the predicted mask
+back to the stored size. Pin: `tests/test_staged_package.py`.
