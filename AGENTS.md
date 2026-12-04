@@ -60,10 +60,10 @@ Each is a record of `docs/architecture.md`, by number.
 ### Ownership
 
 - **recordstream owns** records, ops (`ConvertToMask`, the joint albumentations resize), collate, `batch_tensor`,
-  `num_mask_classes` and the fork guards; **matrainer owns** the trainer machinery, the CLI factory, tracking, metric
-  naming, slots and functions, and the sweep driver; a signal-domain project owns region rasterization and
-  signal-domain sinks (§3). Never add a collate, a mask op, a batch reader, a remap knob on `ConvertToMask` or a CLI
-  helper here.
+  `num_mask_classes` (§3) and the fork guards (§8); **matrainer owns** the trainer machinery, the CLI factory, tracking,
+  metric naming, slots and functions, and the sweep driver; a domain package owns turning its own regions into masks
+  and its own sinks. Never add a collate, a mask op, a batch reader, a remap knob on `ConvertToMask` or a CLI helper
+  here.
 
 ### Backends
 
@@ -238,5 +238,5 @@ Each is a record of `docs/architecture.md`, by number.
   extra-gated import is listed in `[[tool.mypy.overrides]]`, and `warn_unused_ignores` fails a dead
   `# type: ignore` the workspace-root run passes. Reproduce CI in a clean Python 3.12 venv with CI's install line
   before pushing. `--cov-branch` is required (`tests/test_coverage_config.py`).
-- **A new constructor param makes navigaitor's generated segmentation example stale:** run
-  `python -m navigaitor.scripts.regen_examples` in the same change.
+- **A new constructor param makes a consumer's generated segmentation example stale:** regenerate it in the same
+  change.
