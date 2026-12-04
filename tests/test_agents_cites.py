@@ -108,7 +108,8 @@ def test_every_file_test_and_record_the_rulebook_cites_is_there() -> None:
     if not _in_a_workspace():
         pytest.skip("the check reads the other projects of the workspace, and none is beside this checkout")
     missing = _missing()
-    assert not missing, (
-        "AGENTS.md cites what is not there — fix the citation, or delete the rule if it no longer holds:\n"
-        + "\n".join(missing)
+    assert (
+        not missing
+    ), "AGENTS.md cites what is not there — fix the citation, or delete the rule if it no longer holds:\n" + "\n".join(
+        missing
     )
