@@ -598,7 +598,7 @@ has to be called for it — the tracking layer walks the configured graph and re
 
 ```yaml
 models:
-- {kind: smp, name: unet/resnet34, uri: 'smp://unet/resnet34?weights=imagenet',
+- {kind: smp, name: resnet34, uri: 'smp://unet/resnet34?weights=imagenet',
    role: pretrained, slot: model, url: null}
 ```
 
