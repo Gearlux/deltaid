@@ -510,7 +510,7 @@ Per-class vectors (`val/iou_per_class`) never reach the table at all — a `[C]`
 through a `{name: float}` metric channel, so each backend sends it to the trackers' **text**
 channel. Read those in the tracker's own UI or in the run log, sorted worst-class first.
 
-Verified 2026-08-06, `--tracker mlflow --epochs 1` — **11/11 ok**:
+One sweep with `--tracker mlflow --epochs 1` — **11/11 ok**:
 
 | run | val/loss | val/mean_iou | val/pixel_acc | train/loss | train/mean_iou | train/pixel_acc |
 |---|---|---|---|---|---|---|

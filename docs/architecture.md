@@ -648,6 +648,7 @@ and the copy drifts from the example the moment either is edited.
 - The tests are CONFIG-level (`tests/test_sweep_config.py`), for `test_cli_frameworks.py`'s reason:
   a machine need not carry all eight frameworks, so an import-based check would silently reduce to
   whichever extras are installed — exactly where a copy-pasted block lands.
+- The table in the README's sweep section is the `--tracker mlflow --epochs 1` sweep of 2026-08-06: 11/11 ok.
 
 **Example.**
 
