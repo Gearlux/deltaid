@@ -219,9 +219,9 @@ Each is a record of `docs/architecture.md`, by number.
 - The framework axis is the training engines: one module per engine, as the table in "Structure" lists them. A new
   engine joins the list; it never replaces one.
 - Each release raises every workspace floor, core and extras, to the newest release and runs the suite there; a
-  dependent's next release raises its `deltaid>=` the same way (2026-11-26).
+  dependent's next release raises its `deltaid>=` the same way.
 - A packaged segmenter's stages stay on the network's grid. A frame-writing resize in training and the package, or a
-  model that resizes inside itself, is a user decision (2026-12-01, §19).
+  model that resizes inside itself, is a user decision (§19).
 - `keras` unioning its four metric slots is final (§13).
 
 ## Working on it
