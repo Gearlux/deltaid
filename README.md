@@ -381,6 +381,46 @@ argmax `mask` — to a wired `predictions_sink:`, paired with that record's meta
 the *contract* rather than raw logits, because a sink reads `mask` / `probs` by name and cannot
 softmax on the caller's behalf.
 
+## Evaluating a run on a set
+
+`SegmentationEvaluation` scores a set's predicted masks against their truth and writes the tables beside the run, in
+`<run>/evaluation/<set>/`. It predicts nothing itself: its `records` are a stream whose last step is recordstream's
+`ModelPredict` (`kind: segmentation`), so any model a wrapper answers for is scored the same way.
+
+```yaml
+runnable: !class:deltaid.segmentation_evaluation.SegmentationEvaluation
+  run_folder: ./runs/unet          # the run evaluated; its tables go under evaluation/<name>/
+  name: val
+  class_names: [background, pet, border]
+  records: !class:recordstream.core.stream.Stream
+    source: !class:recordstream.sources.config.ConfigStreamSource
+      config: ./runs/unet/config/final.yaml      # the run's own validation set
+      key: val_set
+      apply_ops: true
+    ops:
+      - !class:recordstream.ops.predict.ModelPredict
+        model: !class:deltaid.smp_model.SegmentationModelPytorch
+          arch: unet
+          num_classes: 3
+          encoder_weights: null
+          checkpoint_path: ./runs/unet/checkpoints/last.ckpt
+        kind: segmentation
+        output: predictions               # the mask lands under predictions_mask
+```
+
+| file | holds |
+|---|---|
+| `summary.yaml` | the mean IoU and mean Dice over the classes, the pixel accuracy, the median time per record, the device, the median picture size |
+| `per_class.csv` | per class: truth pixels, predicted pixels, correct pixels, IoU, Dice, precision, recall |
+| `confusion.csv` | truth class × predicted class: the pixels of each pair |
+| `per_picture.csv` | per record: its pixels, its pixel accuracy, its mean IoU |
+| `records.csv` | per record: its id and the file it was read from |
+
+The numbers come from the pixel confusion summed over every record. The means are torchmetrics' macro ones: every
+class weighs the same, and a class neither side holds counts for nothing. So on the same records and model they equal
+the training's `val/mean_iou` and `val/dice_macro`. A pixel whose truth is `ignore_index` is not scored. The folder is
+built hidden and moved into place, so a reader never sees half of it; a second evaluation replaces the first.
+
 ## One config, every backend
 
 The training backend is a property of the **config**, so the CLI passes it through as a flag:

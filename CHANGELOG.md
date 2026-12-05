@@ -13,6 +13,10 @@ All notable changes to this project are documented here. The format follows
   picture as stored. `examples/package_unet.yaml` writes it as a package declaring `model_input`, `feature_map`,
   `model_output` and `output`, all on the network's 224x224 grid: albumentations' resize writes no mapping back to
   the stored picture.
+- **`SegmentationEvaluation`** — a segmenter scored on one evaluation set: the masks a stream predicted (a
+  `ModelPredict` step) against their truth, summed into one pixel confusion, written to `<run>/evaluation/<set>/` as
+  `summary.yaml` (mean IoU, mean Dice, pixel accuracy, time per record), `per_class.csv`, `confusion.csv`,
+  `per_picture.csv` and `records.csv`. Its means equal torchmetrics' macro ones.
 
 ## [0.1.0a2] — 2026-11-26
 

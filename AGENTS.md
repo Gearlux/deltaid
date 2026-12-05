@@ -30,6 +30,7 @@ own full flat `__init__`:
 | `torch_segmentation.py`, `keras_segmentation.py` | the registered upstream losses and metrics, one module per loss API |
 | `smp_model.py`, `huggingface_model.py` | the zoo wrappers (`SegmentationModelPytorch`, twelve architectures; `HuggingFaceSegmentationModel`) |
 | `fno_model.py` | `FourierNeuralOperator`: a torch model that wraps nothing and takes any picture size |
+| `segmentation_evaluation.py` | `SegmentationEvaluation`: a segmenter's predicted masks scored on one set, its tables in `<run>/evaluation/<set>/` |
 | `unet/` | `spec.py` plus five implementations of one U-Net (torch, keras, tensorflow, flax, mlx) |
 | `graphs/` | the flow graph a model package is written from (`unet_segmenter.model.yaml`) |
 | `_keras.py`, `_tensorflow.py` | the Keras import shims |
@@ -191,6 +192,16 @@ Each is a record of `docs/architecture.md`, by number.
   `preprocess` (`tests/test_staged_package.py::test_the_picture_is_prepared_by_the_training_examples_own_steps`).
   Its stages stay on the network's 224x224 grid with NO mapping back to the stored picture (§19): albumentations'
   `Resize` writes none, and none is guessed from two sizes.
+
+### Evaluation
+
+- **`SegmentationEvaluation` SCORES records and predicts nothing:** the stream it is given predicts (a `ModelPredict`
+  step), so every model is evaluated the same way. It is no backend's evaluator — a backend's `test` task stays its own
+  `@entrypoint`. Its numbers come from ONE pixel confusion summed over every record, never a mean of per-record
+  scores; its means are torchmetrics' macro ones (`tests/test_segmentation_evaluation.py::TestTheNumbers`).
+- **It writes `<run>/evaluation/<name>/` whole,** built in a hidden folder beside it and moved in place; a second
+  evaluation replaces the first. The parameter is `run_folder`, never `run`
+  (`tests/test_segmentation_evaluation.py::TestTheFolderItWrites`).
 
 ### Sweep
 
