@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- **`SegmentationEvaluation` is a `matrainer.evaluation.Evaluation`:** the folder, its summary's common part, `records.csv` and the
+  whole-folder write are matrainer's, which owns the format; the folder written is unchanged. A record's `file` wrapped in a `Label` is now listed in `records.csv`; it was blank.
+
 ### Added
 - **A U-Net segmenter as a model package with stages** — `deltaid/graphs/unet_segmenter.model.yaml` runs the
   segmenter on one record: the picture prepared by the training example's own steps (the same pixels), the

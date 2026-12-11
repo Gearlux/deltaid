@@ -199,9 +199,10 @@ Each is a record of `docs/architecture.md`, by number.
   step), so every model is evaluated the same way. It is no backend's evaluator — a backend's `test` task stays its own
   `@entrypoint`. Its numbers come from ONE pixel confusion summed over every record, never a mean of per-record
   scores; its means are torchmetrics' macro ones (`tests/test_segmentation_evaluation.py::TestTheNumbers`).
-- **It writes `<run>/evaluation/<name>/` whole,** built in a hidden folder beside it and moved in place; a second
-  evaluation replaces the first. The parameter is `run_folder`, never `run`
-  (`tests/test_segmentation_evaluation.py::TestTheFolderItWrites`).
+- **It is a `matrainer.evaluation.Evaluation`, tagged `role="evaluation"`:** the folder `<run>/evaluation/<name>/`,
+  `summary.yaml`'s common part, `records.csv`, the record loop and the whole-folder write are matrainer's (its
+  `docs/evaluation.md`); this class keeps only its settings, its scoring and its tables — never a folder constant, a
+  CSV writer or a record loop of its own (`tests/test_segmentation_evaluation.py::TestTheFolderItWrites`).
 
 ### Sweep
 

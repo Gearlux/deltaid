@@ -419,7 +419,8 @@ runnable: !class:deltaid.segmentation_evaluation.SegmentationEvaluation
 The numbers come from the pixel confusion summed over every record. The means are torchmetrics' macro ones: every
 class weighs the same, and a class neither side holds counts for nothing. So on the same records and model they equal
 the training's `val/mean_iou` and `val/dice_macro`. A pixel whose truth is `ignore_index` is not scored. The folder is
-built hidden and moved into place, so a reader never sees half of it; a second evaluation replaces the first.
+matrainer's ([Evaluations](https://github.com/Gearlux/matrainer/blob/main/docs/evaluation.md)): built hidden and moved into place, so a reader never sees half of it, and read
+back with `matrainer.evaluation.read_summary` / `read_table`; a second evaluation replaces the first.
 
 ## One config, every backend
 
